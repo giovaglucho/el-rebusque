@@ -11,6 +11,10 @@
     #loading, #turn { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
                color: #f0ecfa; font: 20px sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
     #loading { pointer-events: none; }
+    #broken { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+              background: #12101c; color: #f0ecfa; font: 20px sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+    #broken button { font: bold 20px sans-serif; padding: 14px 28px; border: 0; border-radius: 10px; background: #3e9454; color: #fff; }
+    #broken small { margin-top: 18px; max-width: 90%; max-height: 3.6em; overflow: hidden; opacity: .5; font-size: 12px; }
     #turn { display: none; background: #12101c; }
     @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
     #full { position: fixed; left: 8px; top: 24%; padding: 10px 12px; border: 0; border-radius: 8px;
@@ -21,11 +25,18 @@
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="loading">Cargando…</div>
+  <div id="broken"><p>Algo falló al abrir el juego.</p><button id="again">Volver a cargar</button><small id="why"></small></div>
   <button id="full">⛶</button>
   <div id="turn">Girá el celular para jugar de costado.</div>
-  <script src="Build/Web.loader.js"></script>
+  <script src="v099-12162001/Web.loader.js"></script>
   <script>
     var loading = document.getElementById("loading");
+    // Un error nunca llena la pantalla de texto técnico: mensaje corto y botón para recargar sin caché.
+    function broken(e) {
+      document.getElementById("why").textContent = String(e).slice(0, 200);
+      document.getElementById("broken").style.display = "flex";
+    }
+    document.getElementById("again").onclick = function () { location.replace(location.pathname + "?r=" + Date.now()); };
     document.getElementById("full").onclick = function () {
       var page = document.documentElement;
       var ask = page.requestFullscreen || page.webkitRequestFullscreen;
@@ -47,18 +58,25 @@
       });
     };
     createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "Build/Web.data",
-      frameworkUrl: "Build/Web.framework.js",
-      codeUrl: "Build/Web.wasm",
+      dataUrl: "v099-12162001/Web.data",
+      frameworkUrl: "v099-12162001/Web.framework.js",
+      codeUrl: "v099-12162001/Web.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "RebusqueStudio",
       productName: "El Rebusque",
-      productVersion: "0.7.0",
+      productVersion: "0.9.9",
       matchWebGLToCanvasSize: true,
+      errorHandler: function (message) { broken(message); return true; },
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5)
     }, function (p) { loading.textContent = "Cargando… " + Math.round(p * 100) + " %"; })
       .then(function () { loading.remove(); })
-      .catch(function (e) { loading.textContent = "No se pudo cargar el juego: " + e; });
+      .catch(function (e) { loading.remove(); broken(e); });
+    // El navegador puede haber guardado esta página: si hay una versión más nueva, se entra a esa.
+    fetch(location.pathname + "?c=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+      var live = /src="([^"]+)\.loader\.js"/.exec(html), here = document.querySelector('script[src$=".loader.js"]');
+      if (live && here && here.getAttribute("src") !== live[1] + ".loader.js" && location.search.indexOf("r=") < 0)
+        document.getElementById("again").onclick();
+    }).catch(function () {});
   </script>
 </body>
 </html>
