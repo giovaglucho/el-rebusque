@@ -28,7 +28,7 @@
   <div id="broken"><p>Algo falló al abrir el juego.</p><button id="again">Volver a cargar</button><small id="why"></small></div>
   <button id="full">⛶</button>
   <div id="turn">Girá el celular para jugar de costado.</div>
-  <script src="v0910-12171820/Web.loader.js"></script>
+  <script src="v0911-12171848/Web.loader.js"></script>
   <script>
     var loading = document.getElementById("loading");
     // Un error nunca llena la pantalla de texto técnico: mensaje corto y botón para recargar sin caché.
@@ -58,13 +58,13 @@
       });
     };
     createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "v0910-12171820/Web.data",
-      frameworkUrl: "v0910-12171820/Web.framework.js",
-      codeUrl: "v0910-12171820/Web.wasm",
+      dataUrl: "v0911-12171848/Web.data",
+      frameworkUrl: "v0911-12171848/Web.framework.js",
+      codeUrl: "v0911-12171848/Web.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "RebusqueStudio",
       productName: "El Rebusque",
-      productVersion: "0.9.10",
+      productVersion: "0.9.11",
       matchWebGLToCanvasSize: true,
       errorHandler: function (message) { broken(message); return true; },
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
